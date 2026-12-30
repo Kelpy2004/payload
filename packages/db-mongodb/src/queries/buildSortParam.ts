@@ -237,6 +237,11 @@ export const buildSortParam = ({
 
   if (includeFallbackSort) {
     sort.push(fallbackSort)
+
+    // createdAt can be shared, for example after an import
+    if (timestamps && !sort.includes('id') && !sort.includes('-id')) {
+      sort.push('-id')
+    }
   }
 
   const sorting = sort.reduce<Record<string, string>>((acc, item) => {
