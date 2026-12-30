@@ -130,6 +130,7 @@ export interface UserAuthOperations {
 export interface Post {
   id: string;
   title?: string | null;
+  order?: number | null;
   content?: {
     root: {
       type: string;
@@ -302,6 +303,7 @@ export interface PayloadMigration {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  order?: T;
   content?: T;
   updatedAt?: T;
   createdAt?: T;

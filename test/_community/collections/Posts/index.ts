@@ -16,6 +16,10 @@ export const PostsCollection: CollectionConfig = {
       type: 'text',
     },
     {
+      name: 'order',
+      type: 'number',
+    },
+    {
       name: 'content',
       type: 'richText',
       editor: lexicalEditor({
