@@ -27,6 +27,7 @@ type BuildQueryArgs = {
   adapter: DrizzleAdapter
   aliasTable?: Table
   fields: FlattenedField[]
+  includeFallbackSort?: boolean
   joins?: BuildQueryJoinAliases
   locale?: string
   parentIsLocalized?: boolean
@@ -50,6 +51,7 @@ export const buildQuery = function buildQuery({
   adapter,
   aliasTable,
   fields,
+  includeFallbackSort,
   joins = [],
   locale,
   parentIsLocalized,
@@ -85,6 +87,7 @@ export const buildQuery = function buildQuery({
     adapter,
     aliasTable,
     fields,
+    includeFallbackSort,
     joins,
     locale,
     parentIsLocalized,

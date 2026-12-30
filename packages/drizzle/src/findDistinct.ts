@@ -41,6 +41,7 @@ export const findDistinct: FindDistinct = async function (this: DrizzleAdapter, 
   const { joins, orderBy, selectFields, where } = buildQuery({
     adapter: this,
     fields: collectionConfig.flattenedFields,
+    includeFallbackSort: false,
     locale: args.locale,
     sort: args.sort ?? args.field,
     tableName,
@@ -55,8 +56,6 @@ export const findDistinct: FindDistinct = async function (this: DrizzleAdapter, 
       ],
     },
   })
-
-  orderBy.pop()
 
   const db = await getTransaction(this, args.req)
 

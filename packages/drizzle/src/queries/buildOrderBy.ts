@@ -13,6 +13,7 @@ type Args = {
   adapter: DrizzleAdapter
   aliasTable?: Table
   fields: FlattenedField[]
+  includeFallbackSort?: boolean
   joins: BuildQueryJoinAliases
   locale?: string
   parentIsLocalized: boolean
@@ -29,6 +30,7 @@ export const buildOrderBy = ({
   adapter,
   aliasTable,
   fields,
+  includeFallbackSort = true,
   joins,
   locale,
   parentIsLocalized,
@@ -55,17 +57,12 @@ export const buildOrderBy = ({
 
   // In the case of Mongo, when sorting by a field that is not unique, the results are not guaranteed to be in the same order each time.
   // So we add a fallback sort to ensure that the results are always in the same order.
-  let fallbackSort = '-id'
+  // createdAt can be shared, for example after an import, so id always comes last.
+  const fallbackSorts = (createdAt ? ['createdAt', 'id'] : ['id'])
+    .filter((name) => !sort.includes(name) && !sort.includes(`-${name}`))
+    .map((name) => `-${name}`)
 
-  if (createdAt) {
-    fallbackSort = '-createdAt'
-  }
-
-  if (!(sort.includes(fallbackSort) || sort.includes(fallbackSort.replace('-', '')))) {
-    sort.push(fallbackSort)
-  }
-
-  for (const sortItem of sort) {
+  for (const sortItem of [...sort, ...(includeFallbackSort ? fallbackSorts : [])]) {
     let sortProperty: string
     let sortDirection: 'asc' | 'desc'
     if (sortItem[0] === '-') {
