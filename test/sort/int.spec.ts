@@ -279,6 +279,78 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(fetch3).toEqual(initialMap)
       })
+
+      test('should return every document once across pages when createdAt is shared', async ({
+        payload,
+      }) => {
+        const createdAt = '2026-01-01T00:00:00.000Z'
+        const titles = Array.from({ length: 100 }, (_, i) => `Shared ${i}`)
+        for (const title of titles) {
+          await payload.create({
+            collection: nonUniqueSortSlug,
+            data: { createdAt, order: 1000, title },
+            overrideAccess: true,
+          })
+        }
+
+        const found: string[] = []
+        for (let page = 1; page <= 10; page++) {
+          const { docs } = await payload.find({
+            collection: nonUniqueSortSlug,
+            limit: 10,
+            overrideAccess: true,
+            page,
+            sort: 'order',
+            where: { order: { equals: 1000 } },
+          })
+          found.push(...docs.map((doc) => doc.title!))
+        }
+
+        await payload.delete({
+          collection: nonUniqueSortSlug,
+          overrideAccess: true,
+          where: { order: { equals: 1000 } },
+        })
+
+        expect(found.sort()).toEqual(titles.sort())
+      })
+
+      test('should keep the sort direction when finding distinct createdAt values', async ({
+        payload,
+      }) => {
+        const dates = ['2026-01-02', '2026-01-01', '2026-01-03'].map(
+          (day) => `${day}T00:00:00.000Z`,
+        )
+        for (const createdAt of dates) {
+          await payload.create({
+            collection: nonUniqueSortSlug,
+            data: { createdAt, order: 2000, title: createdAt },
+            overrideAccess: true,
+          })
+        }
+
+        const findDates = async (sort: string) => {
+          const { values } = await payload.findDistinct({
+            collection: nonUniqueSortSlug,
+            field: 'createdAt',
+            overrideAccess: true,
+            sort,
+            where: { order: { equals: 2000 } },
+          })
+          return values.map(({ createdAt }) => new Date(createdAt).toISOString())
+        }
+        const ascending = await findDates('createdAt')
+        const descending = await findDates('-createdAt')
+
+        await payload.delete({
+          collection: nonUniqueSortSlug,
+          overrideAccess: true,
+          where: { order: { equals: 2000 } },
+        })
+
+        expect(ascending).toEqual([...dates].sort())
+        expect(descending).toEqual([...dates].sort().reverse())
+      })
     })
 
     test.describe('Sort by multiple fields', () => {
